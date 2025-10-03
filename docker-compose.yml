@@ -1,0 +1,33 @@
+
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS}
+    networks:
+      - backend
+
+  producer:
+    build: ./producer
+    container_name: producer
+    depends_on:
+    - rabbitmq
+    env_file:
+      - .env
+    networks:
+      - backend
+
+  worker:
+    build: ./worker
+    depends_on:
+    - rabbitmq
+    env_file:
+      - .env
+    networks:
+      - backend
+
+networks:
+  backend:
+    driver: bridge
