@@ -1,4 +1,3 @@
-
 services:
   rabbitmq:
     image: rabbitmq:3-management
@@ -13,18 +12,45 @@ services:
     build: ./producer
     container_name: producer
     depends_on:
-    - rabbitmq
+      - rabbitmq
     env_file:
       - .env
     networks:
       - backend
 
-  worker:
+  worker_baja:
     build: ./worker
+    container_name: worker_baja
     depends_on:
-    - rabbitmq
+      - rabbitmq
     env_file:
       - .env
+    environment:
+      NIVEL_TAREA: baja
+    networks:
+      - backend
+
+  worker_media:
+    build: ./worker
+    container_name: worker_media
+    depends_on:
+      - rabbitmq
+    env_file:
+      - .env
+    environment:
+      NIVEL_TAREA: media
+    networks:
+      - backend
+
+  worker_alta:
+    build: ./worker
+    container_name: worker_alta
+    depends_on:
+      - rabbitmq
+    env_file:
+      - .env
+    environment:
+      NIVEL_TAREA: alta
     networks:
       - backend
 

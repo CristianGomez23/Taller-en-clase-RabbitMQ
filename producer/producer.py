@@ -27,18 +27,23 @@ else:
     sys.exit(1)
 
 channel = connection.channel()
-channel.queue_declare(queue='tareas_distribuidas', durable=True)
+
+exchange_name = 'tareas_directas'
+channel.exchange_declare(exchange=exchange_name, exchange_type='direct', durable=True)
+
+niveles = ["baja", "media", "alta"]
 
 for i in range(1, 11):
     complejidad = random.randint(1, 5)
-    tarea = {"id": i, "complejidad": complejidad}
-    
+    nivel = random.choice(niveles)
+    tarea = {"id": i, "complejidad": complejidad, "nivel": nivel}
+
     channel.basic_publish(
-        exchange='',
-        routing_key='tareas_distribuidas',
+        exchange=exchange_name,
+        routing_key=nivel,
         body=json.dumps(tarea),
         properties=pika.BasicProperties(delivery_mode=2)
     )
-    print(f"[x] Enviada tarea: {tarea}")
+    print(f"[x] Enviada tarea {tarea['id']} con nivel '{nivel}'")
 
 connection.close()

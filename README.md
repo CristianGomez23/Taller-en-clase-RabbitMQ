@@ -22,3 +22,11 @@ Edwar Julian Cabra Coy , Código: 202312577
 ## Explicaion flujo del sistema:
 
 - El sistema contiene a  un productor (producer) que genera tareas y las publica en una cola de RabbitMQ, cada tarea contiene un identificador y un valor de complejidad que representa el tiempo de procesamiento, los workers van a la cola y procesan las tareas una a una, enviando una confirmación (ack) a RabbitMQ una vez que completan su procesamiento, si un worker falla antes de confirmar una tarea RabbitMQ la vuelve a poner en la cola, permitiendo que otro worker la procese, garantizando así que ninguna tarea se pierda, incluso en caso de fallos en los workers. También se tiene en cuenta que en la cola de RabbitMQ la configuramos como durable, lo que permite que la información de la cola  no se pierda, además se utiliza basic_qos para que los worker solo reciban una tarea a la vez.
+
+## Routing y Publish/Suscribe
+
+- A continuacion se muestran las evidencias con los cambios realizados al worker y producer, donde se anadieron los cambios correspondientes a los modulos de routing y publish/suscribe, definiendo routing keys con las dificultades de las tareas (baja, media, alta), en las imagenes se logra ver que cada worker recibe unicamente las tareas que coinciden con su routing key (aclaracion: se ejecuto dos veces ya que en la primera ejecucion el producer publico las tareas antes de que el worker_media creara su enlace, por lo que no recibio las tareas a pesar de que el producer si las envio)
+
+![Evidencia 4](Evidencias/Imagen4.png)
+
+![Evidencia 5](Evidencias/Imagen5.png)

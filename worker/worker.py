@@ -26,17 +26,26 @@ else:
     sys.exit(1)
 
 channel = connection.channel()
-channel.queue_declare(queue='tareas_distribuidas', durable=True)
+
+exchange_name = 'tareas_directas'
+channel.exchange_declare(exchange=exchange_name, exchange_type='direct', durable=True)
+
+nivel_worker = os.getenv("NIVEL_TAREA", "media")
+
+result = channel.queue_declare(queue='', durable=True, exclusive=True)
+queue_name = result.method.queue
+channel.queue_bind(exchange=exchange_name, queue=queue_name, routing_key=nivel_worker)
+
 channel.basic_qos(prefetch_count=1)
 
 def callback(ch, method, properties, body):
     tarea = json.loads(body)
-    print(f"[>] Worker recibió tarea: {tarea}")
+    print(f"[>] Worker ({nivel_worker}) recibió tarea: {tarea}")
     time.sleep(tarea["complejidad"])
-    print(f"[✔] Worker completó tarea: {tarea}")
+    print(f"[✔] Worker ({nivel_worker}) completó tarea {tarea['id']}")
     ch.basic_ack(delivery_tag=method.delivery_tag)
 
-channel.basic_consume(queue='tareas_distribuidas', on_message_callback=callback)
+channel.basic_consume(queue=queue_name, on_message_callback=callback)
 
-print("[*] Esperando tareas...")
+print(f"[*] Esperando tareas de nivel '{nivel_worker}'...")
 channel.start_consuming()
